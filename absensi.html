@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Absensi — Jurnal Kelas</title>
+    <!-- Meta -->
+    <meta
+      name="description"
+      content="Jurnal Kelas Digital — Sistem manajemen kelas X-A"
+    />
+    <meta name="theme-color" content="#4F46E5" />
+
+    <!-- Favicon emoji -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      /* ── Status Buttons ── */
+      .status-btn-group {
+        display: flex;
+        gap: 6px;
+      }
+
+      .status-btn {
+        padding: 5px 12px;
+        border-radius: 99px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1.5px solid transparent;
+        transition: var(--transition);
+        font-family: "Inter", sans-serif;
+      }
+
+      .status-btn.hadir {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #a7f3d0;
+      }
+      .status-btn.hadir.active,
+      .status-btn.hadir:hover {
+        background: var(--success);
+        color: white;
+        border-color: var(--success);
+      }
+
+      .status-btn.sakit {
+        background: #dbeafe;
+        color: #1e40af;
+        border-color: #bfdbfe;
+      }
+      .status-btn.sakit.active,
+      .status-btn.sakit:hover {
+        background: var(--info);
+        color: white;
+        border-color: var(--info);
+      }
+
+      .status-btn.izin {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+      }
+      .status-btn.izin.active,
+      .status-btn.izin:hover {
+        background: var(--warning);
+        color: white;
+        border-color: var(--warning);
+      }
+
+      .status-btn.alpha {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fecaca;
+      }
+      .status-btn.alpha.active,
+      .status-btn.alpha:hover {
+        background: var(--danger);
+        color: white;
+        border-color: var(--danger);
+      }
+
+      /* ── Rekap Cards ── */
+      .rekap-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .rekap-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        padding: 16px 18px;
+        border: 1px solid var(--gray-200);
+        text-align: center;
+      }
+
+      .rekap-card .rekap-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .rekap-card .rekap-label {
+        font-size: 0.78rem;
+        color: var(--gray-500);
+        margin-top: 4px;
+      }
+
+      .rekap-card.hadir .rekap-value {
+        color: var(--success);
+      }
+      .rekap-card.sakit .rekap-value {
+        color: var(--info);
+      }
+      .rekap-card.izin .rekap-value {
+        color: var(--warning);
+      }
+      .rekap-card.alpha .rekap-value {
+        color: var(--danger);
+      }
+
+      /* ── Date Picker Area ── */
+      .date-picker-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .date-nav-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--border-radius-sm);
+        border: 1.5px solid var(--gray-200);
+        background: var(--white);
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+      }
+
+      .date-nav-btn:hover {
+        background: var(--primary-light);
+        border-color: var(--primary);
+      }
+
+      .selected-date-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        min-width: 200px;
+      }
+
+      /* ── Keterangan ── */
+      .keterangan-input {
+        width: 180px;
+        font-size: 0.8rem;
+        padding: 6px 10px;
+      }
+
+      /* ── Riwayat Absensi ── */
+      .riwayat-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--gray-100);
+        font-size: 0.85rem;
+      }
+
+      .riwayat-item:last-child {
+        border-bottom: none;
+      }
+
+      @media (max-width: 768px) {
+        .rekap-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .status-btn-group {
+          flex-wrap: wrap;
+        }
+        .keterangan-input {
+          width: 120px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- ═══ SIDEBAR ═══ -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-icon">📚</div>
+          <div class="logo-text">
+            <h3>Jurnal Kelas</h3>
+            <span id="sidebarNamaKelas">Memuat...</span>
+          </div>
+        </div>
+        <div class="sidebar-profile">
+          <div class="avatar" id="profileInisial">?</div>
+          <div class="profile-info">
+            <div class="name" id="profileNama">Loading...</div>
+            <div class="role" id="profileRole">-</div>
+          </div>
+        </div>
+        <!-- Tombol ganti kelas — hanya guru -->
+        <div
+          class="guru-only"
+          style="
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <button
+            onclick="gantiKelas()"
+            style="
+              width: 100%;
+              background: rgba(255, 255, 255, 0.08);
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              color: var(--sidebar-text);
+              padding: 8px 12px;
+              border-radius: var(--border-radius-sm);
+              font-size: 0.78rem;
+              cursor: pointer;
+              font-family: &quot;Inter&quot;, sans-serif;
+              transition: var(--transition);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            🔄 <span>Ganti Kelas</span>
+          </button>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Menu Utama</div>
+          <a href="dashboard.html" class="nav-item" data-menu="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </a>
+          <a href="absensi.html" class="nav-item" data-menu="absensi">
+            <span class="nav-icon">✅</span> Absensi
+          </a>
+          <a href="jadwal.html" class="nav-item" data-menu="jadwal">
+            <span class="nav-icon">📅</span> Jadwal Pelajaran
+          </a>
+          <div class="nav-section-label">Informasi</div>
+          <a href="pengumuman.html" class="nav-item" data-menu="pengumuman">
+            <span class="nav-icon">📢</span> Pengumuman
+            <span class="nav-badge" id="badgePengumuman" style="display: none"
+              >0</span
+            >
+          </a>
+          <a href="materi.html" class="nav-item" data-menu="materi">
+            <span class="nav-icon">📖</span> Materi Pelajaran
+          </a>
+          <div class="nav-section-label">Akademik</div>
+          <a href="tugas.html" class="nav-item" data-menu="tugas">
+            <span class="nav-icon">📝</span> Tugas
+            <span class="nav-badge" id="badgeTugas" style="display: none"
+              >0</span
+            >
+          </a>
+          <a
+            href="perilaku.html"
+            class="nav-item guru-only"
+            data-menu="perilaku"
+          >
+            <span class="nav-icon">⭐</span> Catatan Perilaku
+          </a>
+          <a href="riwayat.html" class="nav-item" data-menu="riwayat">
+            <span class="nav-icon">🕐</span> Riwayat Jurnal
+          </a>
+          <a href="laporan.html" class="nav-item guru-only" data-menu="laporan">
+            <span class="nav-icon">📊</span> Laporan
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="handleLogout()">
+            <span>🚪</span> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- ═══ MAIN CONTENT ═══ -->
+      <div class="main-content">
+        <header class="main-header">
+          <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+              ☰
+            </button>
+            <span class="header-title">Absensi</span>
+          </div>
+          <div class="header-right">
+            <span class="header-date" id="headerDate">-</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div>
+              <h1>Absensi ✅</h1>
+              <p>Kelola kehadiran siswa harian</p>
+            </div>
+            <!-- Tombol Simpan — hanya guru -->
+            <div class="guru-only">
+              <button class="btn btn-primary" onclick="simpanAbsensi()">
+                💾 Simpan Absensi
+              </button>
+              <button
+                class="btn btn-danger"
+                onclick="kunciAbsensi()"
+                id="btnKunciAbsensi"
+              >
+                🔒 Kunci Absensi
+              </button>
+            </div>
+          </div>
+
+          <!-- Date Picker -->
+          <div class="card" style="margin-bottom: 22px">
+            <div class="card-body" style="padding: 16px 22px">
+              <div class="date-picker-area">
+                <button
+                  class="date-nav-btn"
+                  onclick="gantiTanggal(-1)"
+                  title="Hari sebelumnya"
+                >
+                  ◀
+                </button>
+
+                <div>
+                  <div class="selected-date-label" id="labelTanggal">-</div>
+                  <div class="text-xs text-muted" style="margin-top: 2px">
+                    Pilih tanggal absensi
+                  </div>
+                </div>
+
+                <input
+                  type="date"
+                  id="inputTanggal"
+                  class="form-control"
+                  style="width: 170px"
+                  onchange="pilihtanggal(this.value)"
+                />
+
+                <button
+                  class="date-nav-btn"
+                  onclick="gantiTanggal(1)"
+                  title="Hari berikutnya"
+                >
+                  ▶
+                </button>
+
+                <button
+                  class="btn btn-ghost btn-sm"
+                  onclick="pilihtanggal(getTodayStr())"
+                >
+                  📅 Hari Ini
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rekap Kehadiran -->
+          <div class="rekap-grid">
+            <div class="rekap-card hadir">
+              <div class="rekap-value" id="rekapHadir">0</div>
+              <div class="rekap-label">✅ Hadir</div>
+            </div>
+            <div class="rekap-card sakit">
+              <div class="rekap-value" id="rekapSakit">0</div>
+              <div class="rekap-label">🤒 Sakit</div>
+            </div>
+            <div class="rekap-card izin">
+              <div class="rekap-value" id="rekapIzin">0</div>
+              <div class="rekap-label">📋 Izin</div>
+            </div>
+            <div class="rekap-card alpha">
+              <div class="rekap-value" id="rekapAlpha">0</div>
+              <div class="rekap-label">❌ Alpha</div>
+            </div>
+          </div>
+
+          <!-- Tabel Absensi -->
+          <div class="card" style="margin-bottom: 22px">
+            <div class="card-header">
+              <h3>📋 Daftar Kehadiran Siswa</h3>
+              <span class="badge badge-info" id="labelStatusAbsensi"
+                >Belum Diabsen</span
+              >
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 50px">No</th>
+                    <th>NIS</th>
+                    <th>Nama Siswa</th>
+                    <th>Status Kehadiran</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelAbsensi">
+                  <!-- Diisi JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Riwayat Absensi Mingguan -->
+          <div class="card guru-only">
+            <div class="card-header">
+              <h3>📊 Rekap Kehadiran Minggu Ini</h3>
+              <button
+                class="btn btn-ghost btn-sm"
+                onclick="renderRiwayatMinggu()"
+              >
+                🔄 Refresh
+              </button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Siswa</th>
+                    <th class="text-center">Hadir</th>
+                    <th class="text-center">Sakit</th>
+                    <th class="text-center">Izin</th>
+                    <th class="text-center">Alpha</th>
+                    <th class="text-center">%</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelRiwayat">
+                  <!-- Diisi JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <!-- /page-content -->
+      </div>
+      <!-- /main-content -->
+    </div>
+    <!-- /app-wrapper -->
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/absensi.js"></script>
+  </body>
+</html>

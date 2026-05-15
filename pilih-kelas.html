@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pilih Kelas — Jurnal Kelas</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #1e1b4b 0%,
+          #3730a3 50%,
+          #4f46e5 100%
+        );
+      }
+
+      .pilih-wrapper {
+        width: 100%;
+        max-width: 680px;
+        margin: 20px;
+      }
+
+      /* ── Header ── */
+      .pilih-header {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .pilih-header .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .pilih-header .brand-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      .pilih-header .brand h2 {
+        color: white;
+        font-size: 1.3rem;
+      }
+
+      .pilih-header .brand span {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.8rem;
+      }
+
+      .pilih-header h1 {
+        color: white;
+        font-size: 1.6rem;
+        margin-bottom: 8px;
+      }
+
+      .pilih-header p {
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 0.9rem;
+      }
+
+      /* ── User Info Bar ── */
+      .user-bar {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--border-radius);
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .user-bar-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .user-bar-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+
+      .user-bar-nama {
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .user-bar-role {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.78rem;
+      }
+
+      .btn-logout-bar {
+        background: rgba(239, 68, 68, 0.2);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        padding: 7px 14px;
+        border-radius: var(--border-radius-sm);
+        font-size: 0.8rem;
+        cursor: pointer;
+        font-family: "Inter", sans-serif;
+        transition: var(--transition);
+      }
+
+      .btn-logout-bar:hover {
+        background: rgba(239, 68, 68, 0.35);
+      }
+
+      /* ── Grid Kelas ── */
+      .kelas-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .kelas-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 24px;
+        cursor: pointer;
+        transition: var(--transition);
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .kelas-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+      }
+
+      .kelas-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary);
+      }
+
+      .kelas-card.tingkat-x::before {
+        background: #6366f1;
+      }
+      .kelas-card.tingkat-xi::before {
+        background: #10b981;
+      }
+      .kelas-card.tingkat-xii::before {
+        background: #f59e0b;
+      }
+
+      .kelas-card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--primary-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 14px;
+      }
+
+      .kelas-card.tingkat-x .kelas-card-icon {
+        background: #eef2ff;
+      }
+      .kelas-card.tingkat-xi .kelas-card-icon {
+        background: #d1fae5;
+      }
+      .kelas-card.tingkat-xii .kelas-card-icon {
+        background: #fef3c7;
+      }
+
+      .kelas-card-nama {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 6px;
+      }
+
+      .kelas-card-info {
+        font-size: 0.82rem;
+        color: var(--gray-500);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .kelas-card-info span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .kelas-card-footer {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .kelas-card-siswa {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+      }
+
+      .kelas-card-arrow {
+        color: var(--primary);
+        font-size: 1.1rem;
+        transition: var(--transition);
+      }
+
+      .kelas-card:hover .kelas-card-arrow {
+        transform: translateX(4px);
+      }
+
+      /* ── Empty State (tidak ada kelas) ── */
+      .no-kelas {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--border-radius);
+        padding: 48px;
+        text-align: center;
+        color: white;
+      }
+
+      .no-kelas .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 12px;
+      }
+      .no-kelas p {
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      @media (max-width: 600px) {
+        .kelas-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="pilih-wrapper">
+      <!-- Header -->
+      <div class="pilih-header">
+        <div class="brand">
+          <div class="brand-icon">📚</div>
+          <div>
+            <h2>Jurnal Kelas</h2>
+            <span>Sistem Manajemen Kelas Digital</span>
+          </div>
+        </div>
+        <h1 id="pilihTitle">Pilih Kelas</h1>
+        <p id="pilihSubtitle">Pilih kelas yang ingin Anda kelola</p>
+      </div>
+
+      <!-- User Bar -->
+      <div class="user-bar">
+        <div class="user-bar-info">
+          <div class="user-bar-avatar" id="userAvatar">?</div>
+          <div>
+            <div class="user-bar-nama" id="userName">-</div>
+            <div class="user-bar-role" id="userRole">-</div>
+          </div>
+        </div>
+        <button class="btn-logout-bar" onclick="handleLogout()">
+          🚪 Keluar
+        </button>
+      </div>
+
+      <!-- Grid Kelas -->
+      <div class="kelas-grid" id="kelasGrid">
+        <!-- Diisi JS -->
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      window.addEventListener("load", function () {
+        // Cek sudah login belum
+        const user = requireLogin();
+        if (!user) return;
+
+        // Admin langsung ke admin.html
+        if (user.role === "admin") {
+          window.location.href = "admin.html";
+          return;
+        }
+
+        // Jika sudah ada kelas aktif, langsung ke dashboard
+        if (getKelasAktif()) {
+          window.location.href = "dashboard.html";
+          return;
+        }
+
+        // Isi info user
+        document.getElementById("userAvatar").textContent =
+          user.inisial || user.nama.charAt(0);
+        document.getElementById("userName").textContent = user.nama;
+        document.getElementById("userRole").textContent =
+          user.role === "guru" ? "👨‍🏫 Guru" : "👨‍🎓 Siswa";
+
+        // Render kelas sesuai role
+        if (user.role === "guru") {
+          renderKelasGuru(user);
+        } else {
+          renderKelasSiswa(user);
+        }
+      });
+
+      // ── GURU: Tampilkan semua kelas yang dipegang ──
+      function renderKelasGuru(user) {
+        document.getElementById("pilihTitle").textContent = "Pilih Kelas";
+        document.getElementById("pilihSubtitle").textContent =
+          "Pilih kelas yang ingin Anda kelola hari ini";
+
+        const kelasList = getKelasByGuru(user.id);
+        const grid = document.getElementById("kelasGrid");
+
+        if (kelasList.length === 0) {
+          grid.innerHTML = `
+        <div class="no-kelas" style="grid-column:1/-1;">
+          <div class="empty-icon">📭</div>
+          <p>Anda belum memiliki kelas yang ditugaskan.</p>
+          <p>Hubungi administrator sekolah.</p>
+        </div>`;
+          return;
+        }
+
+        grid.innerHTML = kelasList.map((k) => buatKartuKelas(k)).join("");
+      }
+
+      // ── SISWA: Langsung masuk ke kelas sendiri ──
+      function renderKelasSiswa(user) {
+        document.getElementById("pilihTitle").textContent = "Masuk Kelas";
+        document.getElementById("pilihSubtitle").textContent =
+          "Mengalihkan ke kelas Anda...";
+
+        // Cari data siswa dari master users (localStorage)
+        const masterUsers = getMasterUsers();
+        const dataSiswa = masterUsers.find((u) => u.id === user.id);
+        const kelasId = dataSiswa?.kelasId;
+
+        // Cari kelas dari master kelas
+        const masterKelas = getMasterKelas();
+        const kelas = masterKelas.find((k) => k.id === kelasId);
+
+        if (!kelas) {
+          document.getElementById("kelasGrid").innerHTML = `
+      <div class="no-kelas" style="grid-column:1/-1;">
+        <div class="empty-icon">📭</div>
+        <p>Kelas Anda belum terdaftar.</p>
+        <p>Hubungi guru atau administrator.</p>
+      </div>`;
+          return;
+        }
+
+        // Langsung masuk kelas
+        setKelasAktif(kelas.id);
+        window.location.href = "dashboard.html";
+      }
+
+      // ── Buat Kartu Kelas ──
+      function buatKartuKelas(k) {
+        const siswaList = getSiswaByKelas(k.id);
+        const wali = getMasterUsers().find((u) => u.id === k.waliKelasId);
+        const tingkatCls =
+          "tingkat-" + k.tingkat.toLowerCase().replace(" ", "");
+
+        const ikonMap = { X: "📘", XI: "📗", XII: "📕" };
+        const ikon = ikonMap[k.tingkat] || "📚";
+
+        return `
+      <div class="kelas-card ${tingkatCls}"
+        onclick="pilihKelas('${k.id}')">
+        <div class="kelas-card-icon">${ikon}</div>
+        <div class="kelas-card-nama">${k.nama}</div>
+        <div class="kelas-card-info">
+          <span>📅 Tahun Ajaran ${k.tahunAjaran}</span>
+          <span>👤 Wali: ${wali?.nama || "-"}</span>
+        </div>
+        <div class="kelas-card-footer">
+          <span class="kelas-card-siswa">
+            👥 ${siswaList.length} Siswa
+          </span>
+          <span class="kelas-card-arrow">→</span>
+        </div>
+      </div>`;
+      }
+
+      // ── Pilih Kelas ──
+      function pilihKelas(kelasId) {
+        // Validasi guru punya akses
+        const user = getSession();
+        if (user.role === "guru" && !guruPunyaAkses(kelasId)) {
+          showToast(
+            "Akses Ditolak",
+            "Anda tidak memiliki akses ke kelas ini.",
+            "danger",
+          );
+          return;
+        }
+
+        setKelasAktif(kelasId);
+        const kelas = DATA_KELAS.find((k) => k.id === kelasId);
+        showToast("Berhasil", `Masuk ke ${kelas?.nama}`, "success");
+
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 600);
+      }
+
+      function handleLogout() {
+        if (confirm("Yakin ingin keluar?")) {
+          clearSession();
+          window.location.href = "index.html";
+        }
+      }
+    </script>
+  </body>
+</html>

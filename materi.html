@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Materi Pelajaran — Jurnal Kelas</title>
+    <!-- Meta -->
+    <meta
+      name="description"
+      content="Jurnal Kelas Digital — Sistem manajemen kelas X-A"
+    />
+    <meta name="theme-color" content="#4F46E5" />
+
+    <!-- Favicon emoji -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      /* ── Filter Mapel Tabs ── */
+      .mapel-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      .mapel-tab {
+        padding: 7px 16px;
+        border-radius: 99px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1.5px solid var(--gray-200);
+        background: var(--white);
+        color: var(--gray-600);
+        transition: var(--transition);
+        font-family: "Inter", sans-serif;
+      }
+
+      .mapel-tab:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .mapel-tab.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+      }
+
+      /* ── Grid Materi ── */
+      .materi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 18px;
+      }
+
+      /* ── Kartu Materi ── */
+      .materi-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-200);
+        overflow: hidden;
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .materi-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+
+      /* Warna strip atas berdasarkan tipe */
+      .materi-card.pdf {
+        border-top: 3px solid #ef4444;
+      }
+      .materi-card.video {
+        border-top: 3px solid #8b5cf6;
+      }
+      .materi-card.link {
+        border-top: 3px solid #3b82f6;
+      }
+      .materi-card.dokumen {
+        border-top: 3px solid #10b981;
+      }
+      .materi-card.lainnya {
+        border-top: 3px solid #f59e0b;
+      }
+
+      .mc-icon-area {
+        padding: 20px 20px 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+      }
+
+      .mc-type-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+      }
+
+      .mc-type-icon.pdf {
+        background: #fee2e2;
+      }
+      .mc-type-icon.video {
+        background: #ede9fe;
+      }
+      .mc-type-icon.link {
+        background: #dbeafe;
+      }
+      .mc-type-icon.dokumen {
+        background: #d1fae5;
+      }
+      .mc-type-icon.lainnya {
+        background: #fef3c7;
+      }
+
+      .mc-info {
+        flex: 1;
+      }
+
+      .mc-mapel {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+      }
+
+      .mc-judul {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        line-height: 1.4;
+      }
+
+      .mc-body {
+        padding: 0 20px 16px;
+        flex: 1;
+      }
+
+      .mc-deskripsi {
+        font-size: 0.85rem;
+        color: var(--gray-600);
+        line-height: 1.6;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .mc-footer {
+        padding: 12px 20px;
+        border-top: 1px solid var(--gray-100);
+        background: var(--gray-50);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .mc-tanggal {
+        font-size: 0.775rem;
+        color: var(--gray-400);
+      }
+
+      .mc-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      /* ── Stat Ringkasan ── */
+      .materi-stats {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+      }
+
+      .materi-stat-item {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--border-radius-sm);
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.85rem;
+      }
+
+      .materi-stat-item .msi-val {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      .materi-stat-item .msi-label {
+        color: var(--gray-500);
+        font-size: 0.78rem;
+      }
+
+      @media (max-width: 600px) {
+        .materi-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- ═══ SIDEBAR ═══ -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-icon">📚</div>
+          <div class="logo-text">
+            <h3>Jurnal Kelas</h3>
+            <span id="sidebarNamaKelas">Memuat...</span>
+          </div>
+        </div>
+        <div class="sidebar-profile">
+          <div class="avatar" id="profileInisial">?</div>
+          <div class="profile-info">
+            <div class="name" id="profileNama">Loading...</div>
+            <div class="role" id="profileRole">-</div>
+          </div>
+        </div>
+        <!-- Tombol ganti kelas — hanya guru -->
+        <div
+          class="guru-only"
+          style="
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <button
+            onclick="gantiKelas()"
+            style="
+              width: 100%;
+              background: rgba(255, 255, 255, 0.08);
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              color: var(--sidebar-text);
+              padding: 8px 12px;
+              border-radius: var(--border-radius-sm);
+              font-size: 0.78rem;
+              cursor: pointer;
+              font-family: &quot;Inter&quot;, sans-serif;
+              transition: var(--transition);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            🔄 <span>Ganti Kelas</span>
+          </button>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Menu Utama</div>
+          <a href="dashboard.html" class="nav-item" data-menu="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </a>
+          <a href="absensi.html" class="nav-item" data-menu="absensi">
+            <span class="nav-icon">✅</span> Absensi
+          </a>
+          <a href="jadwal.html" class="nav-item" data-menu="jadwal">
+            <span class="nav-icon">📅</span> Jadwal Pelajaran
+          </a>
+          <div class="nav-section-label">Informasi</div>
+          <a href="pengumuman.html" class="nav-item" data-menu="pengumuman">
+            <span class="nav-icon">📢</span> Pengumuman
+            <span class="nav-badge" id="badgePengumuman" style="display: none"
+              >0</span
+            >
+          </a>
+          <a href="materi.html" class="nav-item" data-menu="materi">
+            <span class="nav-icon">📖</span> Materi Pelajaran
+          </a>
+          <div class="nav-section-label">Akademik</div>
+          <a href="tugas.html" class="nav-item" data-menu="tugas">
+            <span class="nav-icon">📝</span> Tugas
+            <span class="nav-badge" id="badgeTugas" style="display: none"
+              >0</span
+            >
+          </a>
+          <a
+            href="perilaku.html"
+            class="nav-item guru-only"
+            data-menu="perilaku"
+          >
+            <span class="nav-icon">⭐</span> Catatan Perilaku
+          </a>
+          <a href="riwayat.html" class="nav-item" data-menu="riwayat">
+            <span class="nav-icon">🕐</span> Riwayat Jurnal
+          </a>
+          <a href="laporan.html" class="nav-item guru-only" data-menu="laporan">
+            <span class="nav-icon">📊</span> Laporan
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="handleLogout()">
+            <span>🚪</span> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- ═══ MAIN CONTENT ═══ -->
+      <div class="main-content">
+        <header class="main-header">
+          <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+              ☰
+            </button>
+            <span class="header-title">Materi Pelajaran</span>
+          </div>
+          <div class="header-right">
+            <span class="header-date" id="headerDate">-</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div>
+              <h1>Materi Pelajaran 📖</h1>
+              <p>Kumpulan materi dan referensi belajar</p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center">
+              <!-- Search -->
+              <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="searchMateri"
+                  placeholder="Cari materi..."
+                  oninput="renderMateri()"
+                />
+              </div>
+              <!-- Tambah (guru only) -->
+              <button
+                class="btn btn-primary guru-only"
+                onclick="bukaModalTambahMateri()"
+              >
+                ➕ Tambah Materi
+              </button>
+            </div>
+          </div>
+
+          <!-- Statistik ringkasan -->
+          <div class="materi-stats" id="materiStats">
+            <!-- Diisi JS -->
+          </div>
+
+          <!-- Filter Tab Mapel -->
+          <div class="mapel-tabs" id="mapelTabs">
+            <!-- Diisi JS -->
+          </div>
+
+          <!-- Grid Materi -->
+          <div class="materi-grid" id="materiGrid">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL TAMBAH / EDIT ═══ -->
+    <div class="modal-overlay" id="modalMateri">
+      <div class="modal" style="max-width: 560px">
+        <div class="modal-header">
+          <h3 id="modalMateriTitle">Tambah Materi</h3>
+          <button class="modal-close" onclick="closeModal('modalMateri')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editMateriId" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mata Pelajaran <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputMateriMapel"
+                class="form-control"
+                placeholder="Contoh: Matematika"
+                list="listMapelMateri"
+              />
+              <datalist id="listMapelMateri"></datalist>
+            </div>
+            <div class="form-group">
+              <label>Tipe Materi <span class="required">*</span></label>
+              <select
+                id="inputMateriTipe"
+                class="form-control"
+                onchange="toggleLinkInput()"
+              >
+                <option value="">-- Pilih Tipe --</option>
+                <option value="pdf">📄 PDF / Dokumen</option>
+                <option value="video">🎬 Video</option>
+                <option value="link">🔗 Link / Website</option>
+                <option value="dokumen">📝 Catatan / Ringkasan</option>
+                <option value="lainnya">📦 Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Judul Materi <span class="required">*</span></label>
+            <input
+              type="text"
+              id="inputMateriJudul"
+              class="form-control"
+              placeholder="Judul materi pembelajaran"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Deskripsi</label>
+            <textarea
+              id="inputMateriDeskripsi"
+              class="form-control"
+              rows="3"
+              placeholder="Jelaskan isi materi secara singkat..."
+            >
+            </textarea>
+          </div>
+
+          <!-- Link URL (muncul jika tipe = link/video/pdf) -->
+          <div class="form-group" id="groupLink">
+            <label>URL / Link <span class="required">*</span></label>
+            <input
+              type="url"
+              id="inputMateriLink"
+              class="form-control"
+              placeholder="https://..."
+            />
+            <div class="form-hint">Masukkan link lengkap termasuk https://</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tanggal Upload</label>
+              <input type="date" id="inputMateriTanggal" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Pertemuan Ke-</label>
+              <input
+                type="number"
+                id="inputMateriPertemuan"
+                class="form-control"
+                min="1"
+                max="50"
+                placeholder="Contoh: 3"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalMateri')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="simpanMateri()">
+            📖 Simpan Materi
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL HAPUS ═══ -->
+    <div class="modal-overlay" id="modalHapusMateri">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-header">
+          <h3>Hapus Materi</h3>
+          <button class="modal-close" onclick="closeModal('modalHapusMateri')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Yakin ingin menghapus materi
+            <strong id="judulHapusMateri"></strong>?
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-ghost"
+            onclick="closeModal('modalHapusMateri')"
+          >
+            Batal
+          </button>
+          <button class="btn btn-danger" onclick="konfirmasiHapusMateri()">
+            🗑 Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/materi.js"></script>
+  </body>
+</html>

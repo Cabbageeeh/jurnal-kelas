@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — Jurnal Kelas</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      /* ── Upload Area ── */
+      .upload-area {
+        border: 2px dashed var(--gray-300);
+        border-radius: var(--border-radius);
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--gray-50);
+      }
+
+      .upload-area:hover,
+      .upload-area.dragover {
+        border-color: var(--primary);
+        background: var(--primary-light);
+      }
+
+      .upload-area .upload-icon {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .upload-area .upload-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 6px;
+      }
+
+      .upload-area .upload-hint {
+        font-size: 0.8rem;
+        color: var(--gray-400);
+      }
+
+      /* ── Sidebar Admin ── */
+      .sidebar {
+        background: #1a1a2e;
+      }
+      .sidebar-active {
+        background: #e94560 !important;
+      }
+      .nav-item.active {
+        background: #e94560;
+        border-left-color: white;
+      }
+      .nav-item:hover {
+        background: #16213e;
+      }
+
+      /* ── Stat Cards ── */
+      .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      /* ── Tab Navigasi ── */
+      .admin-tabs {
+        display: flex;
+        gap: 4px;
+        background: var(--gray-100);
+        padding: 4px;
+        border-radius: var(--border-radius-sm);
+        margin-bottom: 24px;
+        width: fit-content;
+        flex-wrap: wrap;
+      }
+
+      .admin-tab {
+        padding: 8px 18px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        background: none;
+        color: var(--gray-500);
+        font-family: "Inter", sans-serif;
+        transition: var(--transition);
+      }
+
+      .admin-tab.active {
+        background: var(--white);
+        color: var(--primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* ── Avatar Tabel ── */
+      .tbl-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .tbl-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* ── Kelas Tag ── */
+      .kelas-tags {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      .kelas-tag {
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 0.72rem;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- ═══ SIDEBAR ADMIN ═══ -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-icon">⚙️</div>
+          <div class="logo-text">
+            <h3>Admin Panel</h3>
+            <span id="sidebarNamaKelas">Jurnal Kelas</span>
+          </div>
+        </div>
+        <div class="sidebar-profile">
+          <div class="avatar" id="profileInisial">?</div>
+          <div class="profile-info">
+            <div class="name" id="profileNama">Loading...</div>
+            <div class="role" id="profileRole">-</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Admin Menu</div>
+          <a href="admin.html" class="nav-item active">
+            <span class="nav-icon">⚙️</span> Panel Admin
+          </a>
+          <a href="audit.html" class="nav-item">
+            <span class="nav-icon">🔐</span> Audit Trail
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="handleLogout()">
+            <span>🚪</span> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- ═══ MAIN CONTENT ═══ -->
+      <div class="main-content">
+        <header class="main-header">
+          <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+              ☰
+            </button>
+            <span class="header-title">Panel Administrator</span>
+          </div>
+          <div class="header-right">
+            <span class="header-date" id="headerDate">-</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div>
+              <h1>Panel Admin ⚙️</h1>
+              <p>Kelola kelas, guru, dan siswa</p>
+            </div>
+          </div>
+
+          <!-- Stat Cards -->
+          <div class="admin-stats" id="adminStats">
+            <!-- Diisi JS -->
+          </div>
+
+          <!-- Tab Navigasi -->
+          <div class="admin-tabs">
+            <button
+              class="admin-tab active"
+              onclick="switchAdminTab('kelas')"
+              id="tab-kelas"
+            >
+              🏫 Kelas
+            </button>
+            <button
+              class="admin-tab"
+              onclick="switchAdminTab('guru')"
+              id="tab-guru"
+            >
+              👨‍🏫 Guru
+            </button>
+            <button
+              class="admin-tab"
+              onclick="switchAdminTab('siswa')"
+              id="tab-siswa"
+            >
+              👨‍🎓 Siswa
+            </button>
+            <button
+              class="admin-tab"
+              onclick="switchAdminTab('import')"
+              id="tab-import"
+            >
+              📥 Import
+            </button>
+          </div>
+
+          <!-- ── TAB KELAS ── -->
+          <div id="view-kelas">
+            <div class="card">
+              <div class="card-header">
+                <h3>🏫 Daftar Kelas</h3>
+                <button class="btn btn-primary" onclick="bukaModalKelas()">
+                  ➕ Tambah Kelas
+                </button>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nama Kelas</th>
+                      <th>Tingkat</th>
+                      <th>Tahun Ajaran</th>
+                      <th>Wali Kelas</th>
+                      <th>Jumlah Siswa</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabelKelas"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── TAB GURU ── -->
+          <div id="view-guru" style="display: none">
+            <div class="card">
+              <div class="card-header">
+                <h3>👨‍🏫 Daftar Guru</h3>
+                <button class="btn btn-primary" onclick="bukaModalGuru()">
+                  ➕ Tambah Guru
+                </button>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nama Guru</th>
+                      <th>Username</th>
+                      <th>Kelas Dipegang</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabelGuru"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── TAB SISWA ── -->
+          <div id="view-siswa" style="display: none">
+            <div class="card">
+              <div class="card-header">
+                <h3>👨‍🎓 Daftar Siswa</h3>
+                <div style="display: flex; gap: 10px; align-items: center">
+                  <select
+                    class="form-control"
+                    id="filterKelasSiswa"
+                    style="width: 180px"
+                    onchange="renderTabelSiswa()"
+                  >
+                    <option value="">Semua Kelas</option>
+                  </select>
+                  <button class="btn btn-primary" onclick="bukaModalSiswa()">
+                    ➕ Tambah Siswa
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nama Siswa</th>
+                      <th>NIS</th>
+                      <th>Username</th>
+                      <th>Kelas</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabelSiswa"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── TAB IMPORT ── -->
+          <div id="view-import" style="display: none">
+            <!-- Import Siswa -->
+            <div class="card" style="margin-bottom: 22px">
+              <div class="card-header">
+                <div>
+                  <h3>👨‍🎓 Import Data Siswa</h3>
+                  <p class="text-sm text-muted" style="margin-top: 4px">
+                    Upload file CSV atau Excel berisi data siswa
+                  </p>
+                </div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  onclick="downloadTemplate('siswa')"
+                >
+                  📄 Download Template
+                </button>
+              </div>
+              <div class="card-body">
+                <!-- Format Info -->
+                <div
+                  style="
+                    background: var(--primary-light);
+                    border-radius: var(--border-radius-sm);
+                    padding: 14px 16px;
+                    margin-bottom: 20px;
+                    font-size: 0.85rem;
+                    color: var(--primary);
+                  "
+                >
+                  <strong>📋 Format kolom yang diperlukan:</strong><br />
+                  <code
+                    style="
+                      background: white;
+                      padding: 4px 8px;
+                      border-radius: 4px;
+                      margin-top: 6px;
+                      display: inline-block;
+                    "
+                  >
+                    nama | nis | username | password | kelas
+                  </code>
+                  <div style="margin-top: 8px; color: var(--gray-600)">
+                    Kolom <strong>kelas</strong> diisi nama kelas, contoh:
+                    <em>Kelas X-A</em>
+                  </div>
+                </div>
+
+                <!-- Upload Area -->
+                <div
+                  class="upload-area"
+                  id="uploadAreaSiswa"
+                  onclick="document.getElementById('fileSiswa').click()"
+                  ondragover="dragOver(event)"
+                  ondragleave="dragLeave(event)"
+                  ondrop="dropFile(event, 'siswa')"
+                >
+                  <div class="upload-icon">📂</div>
+                  <div class="upload-text">
+                    Klik atau drag & drop file di sini
+                  </div>
+                  <div class="upload-hint">
+                    Format: .csv atau .xlsx — Maksimal 1MB
+                  </div>
+                </div>
+                <input
+                  type="file"
+                  id="fileSiswa"
+                  accept=".csv,.xlsx,.xls"
+                  style="display: none"
+                  onchange="handleFileImport(this, 'siswa')"
+                />
+
+                <!-- Preview -->
+                <div id="previewSiswa" style="display: none; margin-top: 20px">
+                  <div class="flex-between mb-2">
+                    <h4 id="previewSiswaTitle">Preview Data</h4>
+                    <div style="display: flex; gap: 8px">
+                      <button
+                        class="btn btn-ghost btn-sm"
+                        onclick="batalImport('siswa')"
+                      >
+                        ✕ Batal
+                      </button>
+                      <button
+                        class="btn btn-primary btn-sm"
+                        onclick="konfirmasiImport('siswa')"
+                      >
+                        ✅ Import Sekarang
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>No</th>
+                          <th>Nama</th>
+                          <th>NIS</th>
+                          <th>Username</th>
+                          <th>Kelas</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tabelPreviewSiswa"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Import Jadwal -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>📅 Import Jadwal Pelajaran</h3>
+                  <p class="text-sm text-muted" style="margin-top: 4px">
+                    Upload file CSV atau Excel berisi data jadwal
+                  </p>
+                </div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  onclick="downloadTemplate('jadwal')"
+                >
+                  📄 Download Template
+                </button>
+              </div>
+              <div class="card-body">
+                <!-- Pilih Kelas Target -->
+                <div
+                  class="form-group"
+                  style="max-width: 280px; margin-bottom: 16px"
+                >
+                  <label>Kelas Tujuan <span class="required">*</span></label>
+                  <select id="kelasTargetJadwal" class="form-control">
+                    <option value="">-- Pilih Kelas --</option>
+                  </select>
+                </div>
+
+                <!-- Format Info -->
+                <div
+                  style="
+                    background: var(--primary-light);
+                    border-radius: var(--border-radius-sm);
+                    padding: 14px 16px;
+                    margin-bottom: 20px;
+                    font-size: 0.85rem;
+                    color: var(--primary);
+                  "
+                >
+                  <strong>📋 Format kolom yang diperlukan:</strong><br />
+                  <code
+                    style="
+                      background: white;
+                      padding: 4px 8px;
+                      border-radius: 4px;
+                      margin-top: 6px;
+                      display: inline-block;
+                    "
+                  >
+                    hari | mapel | jamMulai | jamSelesai | guru | ruangan
+                  </code>
+                  <div style="margin-top: 8px; color: var(--gray-600)">
+                    Kolom <strong>hari</strong> diisi: Senin / Selasa / Rabu /
+                    Kamis / Jumat / Sabtu
+                  </div>
+                </div>
+
+                <!-- Upload Area -->
+                <div
+                  class="upload-area"
+                  id="uploadAreaJadwal"
+                  onclick="document.getElementById('fileJadwal').click()"
+                  ondragover="dragOver(event)"
+                  ondragleave="dragLeave(event)"
+                  ondrop="dropFile(event, 'jadwal')"
+                >
+                  <div class="upload-icon">📂</div>
+                  <div class="upload-text">
+                    Klik atau drag & drop file di sini
+                  </div>
+                  <div class="upload-hint">
+                    Format: .csv atau .xlsx — Maksimal 1MB
+                  </div>
+                </div>
+                <input
+                  type="file"
+                  id="fileJadwal"
+                  accept=".csv,.xlsx,.xls"
+                  style="display: none"
+                  onchange="handleFileImport(this, 'jadwal')"
+                />
+
+                <!-- Preview -->
+                <div id="previewJadwal" style="display: none; margin-top: 20px">
+                  <div class="flex-between mb-2">
+                    <h4 id="previewJadwalTitle">Preview Data</h4>
+                    <div style="display: flex; gap: 8px">
+                      <button
+                        class="btn btn-ghost btn-sm"
+                        onclick="batalImport('jadwal')"
+                      >
+                        ✕ Batal
+                      </button>
+                      <button
+                        class="btn btn-primary btn-sm"
+                        onclick="konfirmasiImport('jadwal')"
+                      >
+                        ✅ Import Sekarang
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>No</th>
+                          <th>Hari</th>
+                          <th>Mata Pelajaran</th>
+                          <th>Jam Mulai</th>
+                          <th>Jam Selesai</th>
+                          <th>Guru</th>
+                          <th>Ruangan</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tabelPreviewJadwal"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL KELAS ═══ -->
+    <div class="modal-overlay" id="modalKelas">
+      <div class="modal" style="max-width: 500px">
+        <div class="modal-header">
+          <h3 id="modalKelasTitle">Tambah Kelas</h3>
+          <button class="modal-close" onclick="closeModal('modalKelas')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editKelasId" />
+          <div class="form-group">
+            <label>Nama Kelas <span class="required">*</span></label>
+            <input
+              type="text"
+              id="inputNamaKelas"
+              class="form-control"
+              placeholder="Contoh: Kelas X-A"
+            />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tingkat <span class="required">*</span></label>
+              <select id="inputTingkat" class="form-control">
+                <option value="">-- Pilih --</option>
+                <option value="X">X</option>
+                <option value="XI">XI</option>
+                <option value="XII">XII</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tahun Ajaran <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputTahunAjaran"
+                class="form-control"
+                placeholder="Contoh: 2025/2026"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Wali Kelas</label>
+            <select id="inputWaliKelas" class="form-control">
+              <option value="">-- Pilih Guru --</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalKelas')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="simpanKelas()">
+            💾 Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL GURU ═══ -->
+    <div class="modal-overlay" id="modalGuru">
+      <div class="modal" style="max-width: 500px">
+        <div class="modal-header">
+          <h3 id="modalGuruTitle">Tambah Guru</h3>
+          <button class="modal-close" onclick="closeModal('modalGuru')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editGuruId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Lengkap <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputNamaGuru"
+                class="form-control"
+                placeholder="Nama guru..."
+              />
+            </div>
+            <div class="form-group">
+              <label>Inisial <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputInisialGuru"
+                class="form-control"
+                placeholder="Contoh: BS"
+                maxlength="3"
+              />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Username <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputUsernameGuru"
+                class="form-control"
+                placeholder="Username login"
+              />
+            </div>
+            <div class="form-group">
+              <label>Password <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputPasswordGuru"
+                class="form-control"
+                placeholder="Password login"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Kelas yang Dipegang</label>
+            <div
+              id="checkboxKelasGuru"
+              style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px"
+            >
+              <!-- Diisi JS -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalGuru')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="simpanGuru()">
+            💾 Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL SISWA ═══ -->
+    <div class="modal-overlay" id="modalSiswa">
+      <div class="modal" style="max-width: 500px">
+        <div class="modal-header">
+          <h3 id="modalSiswaTitle">Tambah Siswa</h3>
+          <button class="modal-close" onclick="closeModal('modalSiswa')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editSiswaId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Lengkap <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputNamaSiswa"
+                class="form-control"
+                placeholder="Nama siswa..."
+              />
+            </div>
+            <div class="form-group">
+              <label>NIS <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputNisSiswa"
+                class="form-control"
+                placeholder="Nomor Induk Siswa"
+              />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Username <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputUsernameSiswa"
+                class="form-control"
+                placeholder="Username login"
+              />
+            </div>
+            <div class="form-group">
+              <label>Password <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputPasswordSiswa"
+                class="form-control"
+                placeholder="Password login"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Kelas <span class="required">*</span></label>
+            <select id="inputKelasSiswa" class="form-control">
+              <option value="">-- Pilih Kelas --</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalSiswa')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="simpanSiswa()">
+            💾 Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL HAPUS ═══ -->
+    <div class="modal-overlay" id="modalHapusAdmin">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-header">
+          <h3>Konfirmasi Hapus</h3>
+          <button class="modal-close" onclick="closeModal('modalHapusAdmin')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Yakin ingin menghapus <strong id="namaHapusAdmin"></strong>?
+            Tindakan ini tidak dapat dibatalkan.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalHapusAdmin')">
+            Batal
+          </button>
+          <button class="btn btn-danger" onclick="konfirmasiHapusAdmin()">
+            🗑 Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL RESET PASSWORD ═══ -->
+    <div class="modal-overlay" id="modalResetPass">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-header">
+          <h3>Reset Password</h3>
+          <button class="modal-close" onclick="closeModal('modalResetPass')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="resetPassUserId" />
+          <div class="form-group">
+            <label>Password Baru <span class="required">*</span></label>
+            <input
+              type="text"
+              id="inputPasswordBaru"
+              class="form-control"
+              placeholder="Masukkan password baru"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalResetPass')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="simpanResetPass()">
+            🔑 Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Tambahkan SheetJS untuk baca Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/admin.js"></script>
+    <!-- Tambahkan ini -->
+    <script src="js/import.js"></script>
+  </body>
+</html>

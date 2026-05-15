@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Jurnal Kelas</title>
+    <!-- Meta -->
+    <meta
+      name="description"
+      content="Jurnal Kelas Digital — Sistem manajemen kelas X-A"
+    />
+    <meta name="theme-color" content="#4F46E5" />
+
+    <!-- Favicon emoji -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      /* ── Aktivitas Terbaru ── */
+      .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--gray-100);
+      }
+      .activity-item:last-child {
+        border-bottom: none;
+      }
+
+      .activity-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .activity-dot.green {
+        background: #d1fae5;
+      }
+      .activity-dot.blue {
+        background: #dbeafe;
+      }
+      .activity-dot.yellow {
+        background: #fef3c7;
+      }
+      .activity-dot.red {
+        background: #fee2e2;
+      }
+      .activity-dot.indigo {
+        background: #eef2ff;
+      }
+
+      .activity-info .act-title {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--gray-800);
+      }
+      .activity-info .act-time {
+        font-size: 0.775rem;
+        color: var(--gray-400);
+        margin-top: 2px;
+      }
+
+      /* ── Jadwal Hari Ini ── */
+      .schedule-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .schedule-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        background: var(--gray-50);
+        border-radius: var(--border-radius-sm);
+        border-left: 3px solid var(--primary);
+      }
+
+      .schedule-item.done {
+        border-left-color: var(--gray-300);
+        opacity: 0.6;
+      }
+      .schedule-item.now {
+        border-left-color: var(--success);
+        background: #f0fdf4;
+      }
+
+      .sched-time {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        min-width: 80px;
+      }
+
+      .sched-info .sched-mapel {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--gray-800);
+      }
+
+      .sched-info .sched-guru {
+        font-size: 0.775rem;
+        color: var(--gray-400);
+      }
+
+      /* ── Tugas Mendekati Deadline ── */
+      .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .task-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--gray-50);
+        border-radius: var(--border-radius-sm);
+        gap: 10px;
+      }
+
+      .task-item .task-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--gray-800);
+      }
+
+      .task-item .task-mapel {
+        font-size: 0.775rem;
+        color: var(--gray-400);
+        margin-top: 2px;
+      }
+
+      /* ── Dashboard Grid Layout ── */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 22px;
+      }
+
+      .dashboard-col {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      @media (max-width: 1024px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- ═══════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════ -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+          <div class="logo-icon">📚</div>
+          <div class="logo-text">
+            <h3>Jurnal Kelas</h3>
+            <span id="sidebarNamaKelas">Memuat...</span>
+          </div>
+        </div>
+
+        <!-- Profile -->
+        <div class="sidebar-profile">
+          <div class="avatar" id="profileInisial">?</div>
+          <div class="profile-info">
+            <div class="name" id="profileNama">Loading...</div>
+            <div class="role" id="profileRole">-</div>
+          </div>
+        </div>
+        <!-- Tombol ganti kelas — hanya guru -->
+        <div
+          class="guru-only"
+          style="
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <button
+            onclick="gantiKelas()"
+            style="
+              width: 100%;
+              background: rgba(255, 255, 255, 0.08);
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              color: var(--sidebar-text);
+              padding: 8px 12px;
+              border-radius: var(--border-radius-sm);
+              font-size: 0.78rem;
+              cursor: pointer;
+              font-family: &quot;Inter&quot;, sans-serif;
+              transition: var(--transition);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            🔄 <span>Ganti Kelas</span>
+          </button>
+        </div>
+
+        <!-- Navigasi -->
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Menu Utama</div>
+
+          <a href="dashboard.html" class="nav-item" data-menu="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </a>
+          <a href="absensi.html" class="nav-item" data-menu="absensi">
+            <span class="nav-icon">✅</span> Absensi
+          </a>
+          <a href="jadwal.html" class="nav-item" data-menu="jadwal">
+            <span class="nav-icon">📅</span> Jadwal Pelajaran
+          </a>
+
+          <div class="nav-section-label">Informasi</div>
+
+          <a href="pengumuman.html" class="nav-item" data-menu="pengumuman">
+            <span class="nav-icon">📢</span> Pengumuman
+            <span class="nav-badge" id="badgePengumuman" style="display: none"
+              >0</span
+            >
+            <span class="nav-badge" id="badgePengumuman" style="display: none"
+              >0</span
+            >
+          </a>
+          <a href="materi.html" class="nav-item" data-menu="materi">
+            <span class="nav-icon">📖</span> Materi Pelajaran
+          </a>
+
+          <div class="nav-section-label">Akademik</div>
+
+          <a href="tugas.html" class="nav-item" data-menu="tugas">
+            <span class="nav-icon">📝</span> Tugas
+            <span class="nav-badge" id="badgeTugas" style="display: none"
+              >0</span
+            >
+            <span class="nav-badge" id="badgeTugas" style="display: none"
+              >0</span
+            >
+          </a>
+          <a
+            href="perilaku.html"
+            class="nav-item guru-only"
+            data-menu="perilaku"
+          >
+            <span class="nav-icon">⭐</span> Catatan Perilaku
+          </a>
+          <a href="riwayat.html" class="nav-item" data-menu="riwayat">
+            <span class="nav-icon">🕐</span> Riwayat Jurnal
+          </a>
+          <a href="laporan.html" class="nav-item guru-only" data-menu="laporan">
+            <span class="nav-icon">📊</span> Laporan
+          </a>
+
+          <!-- Tombol Audit Di Sidebar (Optional) -->
+          <div class="nav-section-label guru-only">Admin</div>
+          <a href="audit.html" class="nav-item guru-only" data-menu="audit">
+            <span class="nav-icon">🔐</span> Audit Trail
+          </a>
+        </nav>
+
+        <!-- Logout -->
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="handleLogout()">
+            <span>🚪</span> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <!-- Overlay mobile -->
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- ═══════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════ -->
+      <div class="main-content">
+        <!-- Header -->
+        <header class="main-header">
+          <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+              ☰
+            </button>
+            <span class="header-title">Dashboard</span>
+          </div>
+          <div class="header-right">
+            <span class="header-date" id="headerDate">-</span>
+          </div>
+        </header>
+
+        <!-- Konten Halaman -->
+        <div class="page-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div>
+              <h1>Dashboard 🏠</h1>
+              <p>Ringkasan aktivitas kelas hari ini</p>
+            </div>
+            <a
+              href="audit.html"
+              class="btn btn-ghost btn-sm guru-only"
+              title="Khusus Kepala Sekolah / Admin"
+            >
+              🔐 Audit Trail
+            </a>
+          </div>
+
+          <!-- Stat Cards -->
+          <div class="stats-grid" id="statsGrid">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <!-- Grid Utama -->
+          <div class="dashboard-grid">
+            <!-- Kolom Kiri -->
+            <div class="dashboard-col">
+              <!-- Jadwal Hari Ini -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>📅 Jadwal Hari Ini</h3>
+                  <a href="jadwal.html" class="btn btn-ghost btn-sm"
+                    >Lihat Semua</a
+                  >
+                </div>
+                <div class="card-body">
+                  <div class="schedule-list" id="jadwalHariIni">
+                    <div class="empty-state">
+                      <div class="empty-icon">📅</div>
+                      <p>Tidak ada jadwal hari ini</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tugas Mendekati Deadline -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>📝 Tugas Mendekati Deadline</h3>
+                  <a href="tugas.html" class="btn btn-ghost btn-sm"
+                    >Lihat Semua</a
+                  >
+                </div>
+                <div class="card-body">
+                  <div class="task-list" id="tugasDeadline">
+                    <div class="empty-state">
+                      <div class="empty-icon">🎉</div>
+                      <p>Tidak ada tugas mendekati deadline</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan -->
+            <div class="dashboard-col">
+              <!-- Aktivitas Terbaru -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>🕐 Aktivitas Terbaru</h3>
+                </div>
+                <div
+                  class="card-body"
+                  style="padding-top: 8px; padding-bottom: 8px"
+                >
+                  <div class="activity-list" id="aktivitasList">
+                    <div class="empty-state">
+                      <div class="empty-icon">📋</div>
+                      <p>Belum ada aktivitas</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Info Kelas -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>🏫 Info Kelas</h3>
+                </div>
+                <div class="card-body">
+                  <div style="display: flex; flex-direction: column; gap: 12px">
+                    <div class="flex-between">
+                      <span class="text-sm text-muted">Nama Kelas</span>
+                      <span class="text-sm fw-600" id="infoNamaKelas">-</span>
+                    </div>
+                    <div class="flex-between">
+                      <span class="text-sm text-muted">Sekolah</span>
+                      <span class="text-sm fw-600" id="infoSekolah">-</span>
+                    </div>
+                    <div class="flex-between">
+                      <span class="text-sm text-muted">Tahun Ajaran</span>
+                      <span class="text-sm fw-600" id="infoTahunAjaran">-</span>
+                    </div>
+                    <div class="flex-between">
+                      <span class="text-sm text-muted">Wali Kelas</span>
+                      <span class="text-sm fw-600" id="infoWaliKelas">-</span>
+                    </div>
+                    <hr class="divider" style="margin: 4px 0" />
+                    <div class="flex-between">
+                      <span class="text-sm text-muted">Jumlah Siswa</span>
+                      <span class="text-sm fw-600" id="infoJumlahSiswa">-</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- /dashboard-grid -->
+        </div>
+        <!-- /page-content -->
+      </div>
+      <!-- /main-content -->
+    </div>
+    <!-- /app-wrapper -->
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audit Trail — Jurnal Kelas</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      body {
+        background: var(--gray-50);
+        padding: 24px;
+      }
+
+      .audit-header {
+        background: var(--gray-800);
+        color: white;
+        padding: 20px 28px;
+        border-radius: var(--border-radius);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .audit-table-wrapper {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+
+      .pin-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      .pin-box {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 36px;
+        width: 340px;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .pin-box h2 {
+        margin-bottom: 8px;
+      }
+      .pin-box p {
+        margin-bottom: 24px;
+        font-size: 0.875rem;
+      }
+
+      .pin-input {
+        font-size: 1.5rem;
+        letter-spacing: 0.3em;
+        text-align: center;
+        width: 100%;
+        padding: 12px;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--border-radius-sm);
+        margin-bottom: 16px;
+      }
+
+      .pin-input:focus {
+        border-color: var(--primary);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- PIN Overlay -->
+    <div class="pin-overlay" id="pinOverlay">
+      <div class="pin-box">
+        <div style="font-size: 2.5rem; margin-bottom: 12px">🔐</div>
+        <h2>Akses Terbatas</h2>
+        <p>
+          Halaman ini hanya untuk Kepala Sekolah / Admin.<br />
+          Masukkan PIN untuk melanjutkan.
+        </p>
+        <input
+          type="password"
+          class="pin-input"
+          id="pinInput"
+          placeholder="••••"
+          maxlength="6"
+          oninput="cekPin(this.value)"
+        />
+        <div
+          id="pinError"
+          style="color: var(--danger); font-size: 0.8rem; display: none"
+        >
+          PIN salah. Coba lagi.
+        </div>
+        <button
+          class="btn btn-ghost btn-sm"
+          style="margin-top: 12px"
+          onclick="window.location.href = 'dashboard.html'"
+        >
+          ← Kembali
+        </button>
+      </div>
+    </div>
+
+    <!-- Konten Audit -->
+    <div id="auditContent" style="display: none">
+      <div class="audit-header">
+        <div>
+          <h2 style="color: white; margin-bottom: 4px">🔐 Audit Trail</h2>
+          <p style="color: #9ca3af; font-size: 0.85rem; margin: 0">
+            Log semua aktivitas pengguna — Jurnal Kelas X-A
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button class="btn btn-ghost" onclick="exportAuditCSV()">
+            📥 Export CSV
+          </button>
+          <button
+            class="btn btn-ghost"
+            onclick="window.location.href = 'dashboard.html'"
+          >
+            ← Dashboard
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter -->
+      <div
+        style="display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap"
+      >
+        <select
+          class="form-control"
+          id="filterRole"
+          style="width: 160px"
+          onchange="renderAudit()"
+        >
+          <option value="">Semua Role</option>
+          <option value="guru">Guru</option>
+          <option value="siswa">Siswa</option>
+        </select>
+        <input
+          type="date"
+          class="form-control"
+          id="filterAuditTgl"
+          style="width: 180px"
+          onchange="renderAudit()"
+        />
+        <button class="btn btn-ghost btn-sm" onclick="resetFilterAudit()">
+          ↺ Reset
+        </button>
+        <span
+          id="auditCount"
+          style="
+            margin-left: auto;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            align-self: center;
+          "
+        >
+        </span>
+      </div>
+
+      <!-- Tabel Audit -->
+      <div class="audit-table-wrapper">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Waktu</th>
+                <th>Pengguna</th>
+                <th>Role</th>
+                <th>Aktivitas</th>
+                <th>Modul</th>
+              </tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/app.js"></script>
+    <script>
+      // PIN akses — ganti sesuai kebutuhan sekolah
+      const ADMIN_PIN = "123456";
+
+      function cekPin(val) {
+        if (val.length < 6) return;
+        if (val === ADMIN_PIN) {
+          document.getElementById("pinOverlay").style.display = "none";
+          document.getElementById("auditContent").style.display = "block";
+          renderAudit();
+        } else {
+          document.getElementById("pinError").style.display = "block";
+          document.getElementById("pinInput").value = "";
+        }
+      }
+
+      function renderAudit() {
+        const log = getData("logAktivitas", []);
+        const filterRole = document.getElementById("filterRole").value;
+        const filterTgl = document.getElementById("filterAuditTgl").value;
+
+        // Gabungkan dengan audit trail jika ada
+        const audit = getData("auditTrail", []);
+
+        // Gunakan log aktivitas sebagai sumber utama
+        let data = [...log].reverse();
+
+        if (filterTgl) {
+          data = data.filter((d) => d.waktu?.slice(0, 10) === filterTgl);
+        }
+
+        document.getElementById("auditCount").textContent =
+          `${data.length} entri ditemukan`;
+
+        const tbody = document.getElementById("auditTbody");
+
+        if (data.length === 0) {
+          tbody.innerHTML = `
+        <tr><td colspan="6">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>Tidak ada data audit</p>
+          </div>
+        </td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data
+          .map((d, i) => {
+            const waktu = new Date(d.waktu).toLocaleString("id-ID");
+            const modul = deteksiModul(d.pesan);
+
+            return `
+        <tr>
+          <td class="text-center text-muted">${i + 1}</td>
+          <td class="text-sm">${waktu}</td>
+          <td class="fw-500">${d.user || "-"}</td>
+          <td>
+            <span class="badge ${
+              d.role === "guru" ? "badge-info" : "badge-success"
+            }">
+              ${d.role || "-"}
+            </span>
+          </td>
+          <td class="text-sm">${d.icon || ""} ${d.pesan}</td>
+          <td>
+            <span class="badge badge-gray">${modul}</span>
+          </td>
+        </tr>`;
+          })
+          .join("");
+      }
+
+      function deteksiModul(pesan) {
+        if (!pesan) return "Umum";
+        const p = pesan.toLowerCase();
+        if (p.includes("absensi")) return "Absensi";
+        if (p.includes("jadwal")) return "Jadwal";
+        if (p.includes("tugas") || p.includes("mengumpulkan")) return "Tugas";
+        if (p.includes("pengumuman")) return "Pengumuman";
+        if (p.includes("materi")) return "Materi";
+        if (p.includes("perilaku") || p.includes("catatan")) return "Perilaku";
+        return "Umum";
+      }
+
+      function resetFilterAudit() {
+        document.getElementById("filterRole").value = "";
+        document.getElementById("filterAuditTgl").value = "";
+        renderAudit();
+      }
+
+      function exportAuditCSV() {
+        const log = getData("logAktivitas", []);
+        const header = "No,Waktu,Pengguna,Role,Aktivitas\n";
+        const rows = [...log]
+          .reverse()
+          .map((d, i) => {
+            const waktu = new Date(d.waktu).toLocaleString("id-ID");
+            return `${i + 1},"${waktu}","${d.user || "-"}","${d.role || "-"}","${d.pesan}"`;
+          })
+          .join("\n");
+
+        const blob = new Blob(["\uFEFF" + header + rows], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `audit-trail-${getTodayStr()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(
+          "Export Berhasil",
+          "Audit trail berhasil diekspor.",
+          "success",
+        );
+      }
+    </script>
+  </body>
+</html>

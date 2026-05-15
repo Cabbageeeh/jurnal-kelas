@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tugas — Jurnal Kelas</title>
+    <!-- Meta -->
+    <meta
+      name="description"
+      content="Jurnal Kelas Digital — Sistem manajemen kelas X-A"
+    />
+    <meta name="theme-color" content="#4F46E5" />
+
+    <!-- Favicon emoji -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      /* ── Tab Navigasi ── */
+      .tab-nav {
+        display: flex;
+        gap: 4px;
+        background: var(--gray-100);
+        padding: 4px;
+        border-radius: var(--border-radius-sm);
+        margin-bottom: 24px;
+        width: fit-content;
+      }
+
+      .tab-btn {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        background: none;
+        color: var(--gray-500);
+        font-family: "Inter", sans-serif;
+        transition: var(--transition);
+      }
+
+      .tab-btn.active {
+        background: var(--white);
+        color: var(--primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* ── Kartu Tugas ── */
+      .tugas-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 18px;
+      }
+
+      .tugas-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-200);
+        overflow: hidden;
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .tugas-card:hover {
+        box-shadow: var(--shadow-md);
+      }
+
+      .tugas-card.lewat {
+        border-top: 3px solid var(--danger);
+        opacity: 0.8;
+      }
+      .tugas-card.dekat {
+        border-top: 3px solid var(--warning);
+      }
+      .tugas-card.normal {
+        border-top: 3px solid var(--success);
+      }
+
+      .tc-header {
+        padding: 18px 18px 12px;
+      }
+
+      .tc-mapel {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+      }
+
+      .tc-judul {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        line-height: 1.4;
+      }
+
+      .tc-body {
+        padding: 0 18px 16px;
+        flex: 1;
+      }
+
+      .tc-deskripsi {
+        font-size: 0.85rem;
+        color: var(--gray-600);
+        line-height: 1.6;
+        margin-bottom: 12px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .tc-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .tc-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.8rem;
+        color: var(--gray-500);
+      }
+
+      .tc-footer {
+        padding: 12px 18px;
+        border-top: 1px solid var(--gray-100);
+        background: var(--gray-50);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      /* ── Progress Pengumpulan ── */
+      .progress-bar {
+        height: 6px;
+        background: var(--gray-200);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-top: 4px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--success);
+        border-radius: 99px;
+        transition: width 0.4s ease;
+      }
+
+      .progress-label {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-top: 3px;
+      }
+
+      /* ── Status Pengumpulan Siswa ── */
+      .pengumpulan-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pengumpulan-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: var(--gray-50);
+        border-radius: var(--border-radius-sm);
+        border: 1px solid var(--gray-100);
+      }
+
+      .pi-siswa {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .pi-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .pi-nama {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--gray-800);
+      }
+
+      .pi-waktu {
+        font-size: 0.72rem;
+        color: var(--gray-400);
+      }
+
+      /* ── Status Toggle Button ── */
+      .status-toggle {
+        display: flex;
+        gap: 4px;
+      }
+
+      .st-btn {
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1.5px solid transparent;
+        transition: var(--transition);
+        font-family: "Inter", sans-serif;
+      }
+
+      .st-btn.belum {
+        background: var(--gray-100);
+        color: var(--gray-500);
+        border-color: var(--gray-200);
+      }
+
+      .st-btn.terkumpul {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #a7f3d0;
+      }
+
+      .st-btn.terlambat {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+      }
+
+      @media (max-width: 600px) {
+        .tugas-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- ═══ SIDEBAR ═══ -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-icon">📚</div>
+          <div class="logo-text">
+            <h3>Jurnal Kelas</h3>
+            <span id="sidebarNamaKelas">Memuat...</span>
+          </div>
+        </div>
+        <div class="sidebar-profile">
+          <div class="avatar" id="profileInisial">?</div>
+          <div class="profile-info">
+            <div class="name" id="profileNama">Loading...</div>
+            <div class="role" id="profileRole">-</div>
+          </div>
+        </div>
+        <!-- Tombol ganti kelas — hanya guru -->
+        <div
+          class="guru-only"
+          style="
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <button
+            onclick="gantiKelas()"
+            style="
+              width: 100%;
+              background: rgba(255, 255, 255, 0.08);
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              color: var(--sidebar-text);
+              padding: 8px 12px;
+              border-radius: var(--border-radius-sm);
+              font-size: 0.78rem;
+              cursor: pointer;
+              font-family: &quot;Inter&quot;, sans-serif;
+              transition: var(--transition);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            🔄 <span>Ganti Kelas</span>
+          </button>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Menu Utama</div>
+          <a href="dashboard.html" class="nav-item" data-menu="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </a>
+          <a href="absensi.html" class="nav-item" data-menu="absensi">
+            <span class="nav-icon">✅</span> Absensi
+          </a>
+          <a href="jadwal.html" class="nav-item" data-menu="jadwal">
+            <span class="nav-icon">📅</span> Jadwal Pelajaran
+          </a>
+          <div class="nav-section-label">Informasi</div>
+          <a href="pengumuman.html" class="nav-item" data-menu="pengumuman">
+            <span class="nav-icon">📢</span> Pengumuman
+            <span class="nav-badge" id="badgePengumuman" style="display: none"
+              >0</span
+            >
+          </a>
+          <a href="materi.html" class="nav-item" data-menu="materi">
+            <span class="nav-icon">📖</span> Materi Pelajaran
+          </a>
+          <div class="nav-section-label">Akademik</div>
+          <a href="tugas.html" class="nav-item" data-menu="tugas">
+            <span class="nav-icon">📝</span> Tugas
+            <span class="nav-badge" id="badgeTugas" style="display: none"
+              >0</span
+            >
+          </a>
+          <a
+            href="perilaku.html"
+            class="nav-item guru-only"
+            data-menu="perilaku"
+          >
+            <span class="nav-icon">⭐</span> Catatan Perilaku
+          </a>
+          <a href="riwayat.html" class="nav-item" data-menu="riwayat">
+            <span class="nav-icon">🕐</span> Riwayat Jurnal
+          </a>
+          <a href="laporan.html" class="nav-item guru-only" data-menu="laporan">
+            <span class="nav-icon">📊</span> Laporan
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="handleLogout()">
+            <span>🚪</span> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- ═══ MAIN CONTENT ═══ -->
+      <div class="main-content">
+        <header class="main-header">
+          <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+              ☰
+            </button>
+            <span class="header-title">Tugas</span>
+          </div>
+          <div class="header-right">
+            <span class="header-date" id="headerDate">-</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div>
+              <h1>Tugas 📝</h1>
+              <p>Kelola tugas dan pengumpulan siswa</p>
+            </div>
+            <button
+              class="btn btn-primary guru-only"
+              onclick="bukaModalTambahTugas()"
+            >
+              ➕ Buat Tugas
+            </button>
+          </div>
+
+          <!-- Tab Navigasi -->
+          <div class="tab-nav">
+            <button
+              class="tab-btn active"
+              onclick="switchTab('daftar')"
+              id="tab-daftar"
+            >
+              📋 Daftar Tugas
+            </button>
+            <button
+              class="tab-btn"
+              onclick="switchTab('pengumpulan')"
+              id="tab-pengumpulan"
+            >
+              📥 Pengumpulan
+            </button>
+          </div>
+
+          <!-- ── TAB: DAFTAR TUGAS ── -->
+          <div id="view-daftar">
+            <!-- Filter -->
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+                flex-wrap: wrap;
+              "
+            >
+              <select
+                class="form-control"
+                id="filterMapel"
+                style="width: 180px"
+                onchange="renderDaftarTugas()"
+              >
+                <option value="">📚 Semua Mapel</option>
+              </select>
+              <select
+                class="form-control"
+                id="filterStatus"
+                style="width: 160px"
+                onchange="renderDaftarTugas()"
+              >
+                <option value="">📋 Semua Status</option>
+                <option value="aktif">✅ Aktif</option>
+                <option value="lewat">⌛ Lewat Deadline</option>
+              </select>
+            </div>
+
+            <div class="tugas-grid" id="tugasGrid">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+
+          <!-- ── TAB: PENGUMPULAN ── -->
+          <div id="view-pengumpulan" style="display: none">
+            <div class="card">
+              <div class="card-header">
+                <h3>📥 Status Pengumpulan</h3>
+                <select
+                  class="form-control"
+                  id="selectTugasPengumpulan"
+                  style="width: 280px"
+                  onchange="renderPengumpulan()"
+                >
+                  <option value="">-- Pilih Tugas --</option>
+                </select>
+              </div>
+              <div class="card-body" id="bodyPengumpulan">
+                <div class="empty-state">
+                  <div class="empty-icon">📥</div>
+                  <p>Pilih tugas untuk melihat status pengumpulan</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL TAMBAH / EDIT TUGAS ═══ -->
+    <div class="modal-overlay" id="modalTugas">
+      <div class="modal" style="max-width: 560px">
+        <div class="modal-header">
+          <h3 id="modalTugasTitle">Buat Tugas Baru</h3>
+          <button class="modal-close" onclick="closeModal('modalTugas')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editTugasId" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mata Pelajaran <span class="required">*</span></label>
+              <input
+                type="text"
+                id="inputTugasMapel"
+                class="form-control"
+                placeholder="Contoh: Matematika"
+                list="listMapel"
+              />
+              <datalist id="listMapel"></datalist>
+            </div>
+            <div class="form-group">
+              <label>Jenis Tugas</label>
+              <select id="inputJenisTugas" class="form-control">
+                <option value="individu">👤 Individu</option>
+                <option value="kelompok">👥 Kelompok</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Judul Tugas <span class="required">*</span></label>
+            <input
+              type="text"
+              id="inputTugasJudul"
+              class="form-control"
+              placeholder="Tulis judul tugas..."
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Deskripsi / Instruksi</label>
+            <textarea
+              id="inputTugasDeskripsi"
+              class="form-control"
+              rows="3"
+              placeholder="Jelaskan instruksi tugas..."
+            >
+            </textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tanggal Dibuat</label>
+              <input
+                type="date"
+                id="inputTugasTglDibuat"
+                class="form-control"
+              />
+            </div>
+            <div class="form-group">
+              <label>Deadline <span class="required">*</span></label>
+              <input type="date" id="inputTugasDeadline" class="form-control" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalTugas')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="simpanTugas()">
+            📝 Simpan Tugas
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL DETAIL TUGAS ═══ -->
+    <div class="modal-overlay" id="modalDetailTugas">
+      <div class="modal" style="max-width: 520px">
+        <div class="modal-header">
+          <h3 id="detailTugasJudul">Detail Tugas</h3>
+          <button class="modal-close" onclick="closeModal('modalDetailTugas')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body" id="detailTugasBody">
+          <!-- Diisi JS -->
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-ghost"
+            onclick="closeModal('modalDetailTugas')"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL HAPUS ═══ -->
+    <div class="modal-overlay" id="modalHapusTugas">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-header">
+          <h3>Hapus Tugas</h3>
+          <button class="modal-close" onclick="closeModal('modalHapusTugas')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Yakin ingin menghapus tugas <strong id="judulHapusTugas"></strong>?
+            Semua data pengumpulan juga akan terhapus.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('modalHapusTugas')">
+            Batal
+          </button>
+          <button class="btn btn-danger" onclick="konfirmasiHapusTugas()">
+            🗑 Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/tugas.js"></script>
+  </body>
+</html>

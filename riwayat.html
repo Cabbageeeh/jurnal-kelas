@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riwayat Jurnal — Jurnal Kelas</title>
+    <!-- Meta -->
+    <meta
+      name="description"
+      content="Jurnal Kelas Digital — Sistem manajemen kelas X-A"
+    />
+    <meta name="theme-color" content="#4F46E5" />
+
+    <!-- Favicon emoji -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      /* ── Layout ── */
+      .riwayat-layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 22px;
+        align-items: start;
+      }
+
+      /* ── Panel Filter (kiri) ── */
+      .filter-panel {
+        position: sticky;
+        top: calc(var(--header-height) + 20px);
+      }
+
+      .filter-section {
+        margin-bottom: 20px;
+      }
+
+      .filter-section-title {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 10px;
+      }
+
+      /* ── Checkbox Filter ── */
+      .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: var(--gray-700);
+        padding: 6px 10px;
+        border-radius: var(--border-radius-sm);
+        transition: var(--transition);
+      }
+
+      .checkbox-item:hover {
+        background: var(--gray-100);
+      }
+
+      .checkbox-item input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary);
+        cursor: pointer;
+      }
+
+      .checkbox-item .ci-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* ── Timeline Jurnal ── */
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .timeline-group {
+        margin-bottom: 24px;
+      }
+
+      .timeline-date-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .timeline-date-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--gray-600);
+        white-space: nowrap;
+      }
+
+      .timeline-date-line {
+        flex: 1;
+        height: 1px;
+        background: var(--gray-200);
+      }
+
+      .timeline-date-count {
+        font-size: 0.75rem;
+        color: var(--gray-400);
+        white-space: nowrap;
+      }
+
+      /* ── Item Timeline ── */
+      .timeline-items {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-left: 16px;
+        border-left: 2px solid var(--gray-200);
+        margin-left: 8px;
+      }
+
+      .timeline-item {
+        background: var(--white);
+        border-radius: var(--border-radius-sm);
+        border: 1px solid var(--gray-200);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        transition: var(--transition);
+      }
+
+      .timeline-item:hover {
+        box-shadow: var(--shadow-sm);
+        border-color: var(--gray-300);
+      }
+
+      /* Titik di timeline */
+      .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -21px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gray-300);
+        border: 2px solid var(--white);
+      }
+
+      .ti-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+
+      .ti-icon.green {
+        background: #d1fae5;
+      }
+      .ti-icon.blue {
+        background: #dbeafe;
+      }
+      .ti-icon.yellow {
+        background: #fef3c7;
+      }
+      .ti-icon.red {
+        background: #fee2e2;
+      }
+      .ti-icon.indigo {
+        background: #eef2ff;
+      }
+      .ti-icon.gray {
+        background: var(--gray-100);
+      }
+
+      .ti-content {
+        flex: 1;
+      }
+
+      .ti-pesan {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--gray-800);
+      }
+
+      .ti-waktu {
+        font-size: 0.775rem;
+        color: var(--gray-400);
+        margin-top: 2px;
+      }
+
+      /* ── Summary Cards ── */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .summary-card {
+        background: var(--white);
+        border-radius: var(--border-radius-sm);
+        border: 1px solid var(--gray-200);
+        padding: 14px;
+        text-align: center;
+      }
+
+      .summary-card .sc-val {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      .summary-card .sc-label {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-top: 3px;
+      }
+
+      /* ── Toolbar ── */
+      .riwayat-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .result-count {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+      }
+
+      @media (max-width: 900px) {
+        .riwayat-layout {
+          grid-template-columns: 1fr;
+        }
+        .filter-panel {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- ═══ SIDEBAR ═══ -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-icon">📚</div>
+          <div class="logo-text">
+            <h3>Jurnal Kelas</h3>
+            <span id="sidebarNamaKelas">Memuat...</span>
+          </div>
+        </div>
+        <div class="sidebar-profile">
+          <div class="avatar" id="profileInisial">?</div>
+          <div class="profile-info">
+            <div class="name" id="profileNama">Loading...</div>
+            <div class="role" id="profileRole">-</div>
+          </div>
+        </div>
+        <!-- Tombol ganti kelas — hanya guru -->
+        <div
+          class="guru-only"
+          style="
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <button
+            onclick="gantiKelas()"
+            style="
+              width: 100%;
+              background: rgba(255, 255, 255, 0.08);
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              color: var(--sidebar-text);
+              padding: 8px 12px;
+              border-radius: var(--border-radius-sm);
+              font-size: 0.78rem;
+              cursor: pointer;
+              font-family: &quot;Inter&quot;, sans-serif;
+              transition: var(--transition);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            🔄 <span>Ganti Kelas</span>
+          </button>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Menu Utama</div>
+          <a href="dashboard.html" class="nav-item" data-menu="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </a>
+          <a href="absensi.html" class="nav-item" data-menu="absensi">
+            <span class="nav-icon">✅</span> Absensi
+          </a>
+          <a href="jadwal.html" class="nav-item" data-menu="jadwal">
+            <span class="nav-icon">📅</span> Jadwal Pelajaran
+          </a>
+          <div class="nav-section-label">Informasi</div>
+          <a href="pengumuman.html" class="nav-item" data-menu="pengumuman">
+            <span class="nav-icon">📢</span> Pengumuman
+            <span class="nav-badge" id="badgePengumuman" style="display: none"
+              >0</span
+            >
+          </a>
+          <a href="materi.html" class="nav-item" data-menu="materi">
+            <span class="nav-icon">📖</span> Materi Pelajaran
+          </a>
+          <div class="nav-section-label">Akademik</div>
+          <a href="tugas.html" class="nav-item" data-menu="tugas">
+            <span class="nav-icon">📝</span> Tugas
+            <span class="nav-badge" id="badgeTugas" style="display: none"
+              >0</span
+            >
+          </a>
+          <a
+            href="perilaku.html"
+            class="nav-item guru-only"
+            data-menu="perilaku"
+          >
+            <span class="nav-icon">⭐</span> Catatan Perilaku
+          </a>
+          <a href="riwayat.html" class="nav-item" data-menu="riwayat">
+            <span class="nav-icon">🕐</span> Riwayat Jurnal
+          </a>
+          <a href="laporan.html" class="nav-item guru-only" data-menu="laporan">
+            <span class="nav-icon">📊</span> Laporan
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="handleLogout()">
+            <span>🚪</span> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- ═══ MAIN CONTENT ═══ -->
+      <div class="main-content">
+        <header class="main-header">
+          <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+              ☰
+            </button>
+            <span class="header-title">Riwayat Jurnal</span>
+          </div>
+          <div class="header-right">
+            <span class="header-date" id="headerDate">-</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div>
+              <h1>Riwayat Jurnal 🕐</h1>
+              <p>Rekam jejak semua aktivitas kelas</p>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn btn-ghost" onclick="exportCSV()">
+                📥 Export CSV
+              </button>
+              <button
+                class="btn btn-danger btn-sm guru-only"
+                onclick="hapusSemuaLog()"
+              >
+                🗑 Bersihkan Log
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="summary-grid" id="summaryGrid">
+            <!-- Diisi JS -->
+          </div>
+
+          <!-- Layout 2 Kolom -->
+          <div class="riwayat-layout">
+            <!-- ── Panel Filter (kiri) ── -->
+            <div class="filter-panel">
+              <div class="card">
+                <div class="card-header">
+                  <h3>🔍 Filter</h3>
+                  <button class="btn btn-ghost btn-sm" onclick="resetFilter()">
+                    Reset
+                  </button>
+                </div>
+                <div class="card-body">
+                  <!-- Filter Tanggal -->
+                  <div class="filter-section">
+                    <div class="filter-section-title">Rentang Tanggal</div>
+                    <div class="form-group">
+                      <label>Dari</label>
+                      <input
+                        type="date"
+                        id="filterDari"
+                        class="form-control"
+                        onchange="renderTimeline()"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label>Sampai</label>
+                      <input
+                        type="date"
+                        id="filterSampai"
+                        class="form-control"
+                        onchange="renderTimeline()"
+                      />
+                    </div>
+                  </div>
+
+                  <hr class="divider" />
+
+                  <!-- Filter Kategori -->
+                  <div class="filter-section">
+                    <div class="filter-section-title">Kategori Aktivitas</div>
+                    <div class="checkbox-group" id="checkboxKategori">
+                      <!-- Diisi JS -->
+                    </div>
+                  </div>
+
+                  <hr class="divider" />
+
+                  <!-- Filter Cepat -->
+                  <div class="filter-section">
+                    <div class="filter-section-title">Filter Cepat</div>
+                    <div
+                      style="display: flex; flex-direction: column; gap: 6px"
+                    >
+                      <button
+                        class="btn btn-ghost btn-sm"
+                        onclick="filterCepat('hari')"
+                      >
+                        📅 Hari Ini
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-sm"
+                        onclick="filterCepat('minggu')"
+                      >
+                        📅 7 Hari Terakhir
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-sm"
+                        onclick="filterCepat('bulan')"
+                      >
+                        📅 30 Hari Terakhir
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Timeline (kanan) ── -->
+            <div>
+              <!-- Toolbar -->
+              <div class="riwayat-toolbar">
+                <span class="result-count" id="resultCount"> Memuat... </span>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <select
+                    class="form-control"
+                    id="sortOrder"
+                    style="width: 160px"
+                    onchange="renderTimeline()"
+                  >
+                    <option value="desc">🔽 Terbaru dulu</option>
+                    <option value="asc">🔼 Terlama dulu</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Timeline -->
+              <div class="timeline" id="timelineContainer">
+                <!-- Diisi JS -->
+              </div>
+            </div>
+          </div>
+          <!-- /riwayat-layout -->
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/riwayat.js"></script>
+  </body>
+</html>

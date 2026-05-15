@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catatan Perilaku — Jurnal Kelas</title>
+    <!-- Meta -->
+    <meta
+      name="description"
+      content="Jurnal Kelas Digital — Sistem manajemen kelas X-A"
+    />
+    <meta name="theme-color" content="#4F46E5" />
+
+    <!-- Favicon emoji -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      /* ── Layout 2 Kolom ── */
+      .perilaku-layout {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 22px;
+        align-items: start;
+      }
+
+      /* ── Form Panel (kiri) ── */
+      .form-panel {
+        position: sticky;
+        top: calc(var(--header-height) + 20px);
+      }
+
+      /* ── Tipe Catatan ── */
+      .tipe-selector {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .tipe-btn {
+        padding: 10px 8px;
+        border-radius: var(--border-radius-sm);
+        border: 1.5px solid var(--gray-200);
+        background: var(--white);
+        cursor: pointer;
+        text-align: center;
+        font-size: 0.8rem;
+        font-weight: 500;
+        transition: var(--transition);
+        font-family: "Inter", sans-serif;
+        color: var(--gray-600);
+      }
+
+      .tipe-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .tipe-btn.active.positif {
+        background: #d1fae5;
+        border-color: var(--success);
+        color: #065f46;
+      }
+      .tipe-btn.active.negatif {
+        background: #fee2e2;
+        border-color: var(--danger);
+        color: #991b1b;
+      }
+      .tipe-btn.active.netral {
+        background: #dbeafe;
+        border-color: var(--info);
+        color: #1e40af;
+      }
+      .tipe-btn.active.prestasi {
+        background: #fef3c7;
+        border-color: var(--warning);
+        color: #92400e;
+      }
+
+      /* ── Kartu Catatan ── */
+      .catatan-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .catatan-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-200);
+        overflow: hidden;
+        transition: var(--transition);
+      }
+
+      .catatan-card:hover {
+        box-shadow: var(--shadow-md);
+      }
+
+      .catatan-card.positif {
+        border-left: 4px solid var(--success);
+      }
+      .catatan-card.negatif {
+        border-left: 4px solid var(--danger);
+      }
+      .catatan-card.netral {
+        border-left: 4px solid var(--info);
+      }
+      .catatan-card.prestasi {
+        border-left: 4px solid var(--warning);
+      }
+
+      .cc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px 10px;
+        gap: 10px;
+      }
+
+      .cc-siswa {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .cc-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+      }
+
+      .cc-nama {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--gray-800);
+      }
+
+      .cc-nis {
+        font-size: 0.75rem;
+        color: var(--gray-400);
+      }
+
+      .cc-body {
+        padding: 0 16px 14px;
+      }
+
+      .cc-catatan {
+        font-size: 0.875rem;
+        color: var(--gray-700);
+        line-height: 1.6;
+      }
+
+      .cc-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        border-top: 1px solid var(--gray-100);
+        background: var(--gray-50);
+      }
+
+      .cc-meta {
+        font-size: 0.775rem;
+        color: var(--gray-400);
+        display: flex;
+        gap: 12px;
+      }
+
+      /* ── Filter & Stat Bar ── */
+      .stat-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .stat-bar-item {
+        background: var(--white);
+        border-radius: var(--border-radius-sm);
+        padding: 12px;
+        text-align: center;
+        border: 1px solid var(--gray-200);
+      }
+
+      .stat-bar-item .sv {
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+      .stat-bar-item .sl {
+        font-size: 0.72rem;
+        color: var(--gray-500);
+        margin-top: 2px;
+      }
+      .stat-bar-item.positif .sv {
+        color: var(--success);
+      }
+      .stat-bar-item.negatif .sv {
+        color: var(--danger);
+      }
+      .stat-bar-item.netral .sv {
+        color: var(--info);
+      }
+      .stat-bar-item.prestasi .sv {
+        color: var(--warning);
+      }
+
+      /* ── Filter Bar ── */
+      .filter-bar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      @media (max-width: 900px) {
+        .perilaku-layout {
+          grid-template-columns: 1fr;
+        }
+        .form-panel {
+          position: static;
+        }
+        .stat-bar {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- ═══ SIDEBAR ═══ -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-icon">📚</div>
+          <div class="logo-text">
+            <h3>Jurnal Kelas</h3>
+            <span id="sidebarNamaKelas">Memuat...</span>
+          </div>
+        </div>
+        <div class="sidebar-profile">
+          <div class="avatar" id="profileInisial">?</div>
+          <div class="profile-info">
+            <div class="name" id="profileNama">Loading...</div>
+            <div class="role" id="profileRole">-</div>
+          </div>
+        </div>
+        <!-- Tombol ganti kelas — hanya guru -->
+        <div
+          class="guru-only"
+          style="
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <button
+            onclick="gantiKelas()"
+            style="
+              width: 100%;
+              background: rgba(255, 255, 255, 0.08);
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              color: var(--sidebar-text);
+              padding: 8px 12px;
+              border-radius: var(--border-radius-sm);
+              font-size: 0.78rem;
+              cursor: pointer;
+              font-family: &quot;Inter&quot;, sans-serif;
+              transition: var(--transition);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            🔄 <span>Ganti Kelas</span>
+          </button>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Menu Utama</div>
+          <a href="dashboard.html" class="nav-item" data-menu="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </a>
+          <a href="absensi.html" class="nav-item" data-menu="absensi">
+            <span class="nav-icon">✅</span> Absensi
+          </a>
+          <a href="jadwal.html" class="nav-item" data-menu="jadwal">
+            <span class="nav-icon">📅</span> Jadwal Pelajaran
+          </a>
+          <div class="nav-section-label">Informasi</div>
+          <a href="pengumuman.html" class="nav-item" data-menu="pengumuman">
+            <span class="nav-icon">📢</span> Pengumuman
+            <span class="nav-badge" id="badgePengumuman" style="display: none"
+              >0</span
+            >
+          </a>
+          <a href="materi.html" class="nav-item" data-menu="materi">
+            <span class="nav-icon">📖</span> Materi Pelajaran
+          </a>
+          <div class="nav-section-label">Akademik</div>
+          <a href="tugas.html" class="nav-item" data-menu="tugas">
+            <span class="nav-icon">📝</span> Tugas
+            <span class="nav-badge" id="badgeTugas" style="display: none"
+              >0</span
+            >
+          </a>
+          <a
+            href="perilaku.html"
+            class="nav-item guru-only"
+            data-menu="perilaku"
+          >
+            <span class="nav-icon">⭐</span> Catatan Perilaku
+          </a>
+          <a href="riwayat.html" class="nav-item" data-menu="riwayat">
+            <span class="nav-icon">🕐</span> Riwayat Jurnal
+          </a>
+          <a href="laporan.html" class="nav-item guru-only" data-menu="laporan">
+            <span class="nav-icon">📊</span> Laporan
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="handleLogout()">
+            <span>🚪</span> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- ═══ MAIN CONTENT ═══ -->
+      <div class="main-content">
+        <header class="main-header">
+          <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+              ☰
+            </button>
+            <span class="header-title">Catatan Perilaku</span>
+          </div>
+          <div class="header-right">
+            <span class="header-date" id="headerDate">-</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <div>
+              <h1>Catatan Perilaku ⭐</h1>
+              <p>Rekam dan pantau perilaku siswa</p>
+            </div>
+          </div>
+
+          <!-- Layout 2 Kolom -->
+          <div class="perilaku-layout">
+            <!-- ── Kolom Kiri: Form Tambah ── -->
+            <div class="form-panel guru-only">
+              <div class="card">
+                <div class="card-header">
+                  <h3>✍️ Tambah Catatan</h3>
+                </div>
+                <div class="card-body">
+                  <input type="hidden" id="editCatatanId" />
+
+                  <div class="form-group">
+                    <label>Siswa <span class="required">*</span></label>
+                    <select id="inputSiswa" class="form-control">
+                      <option value="">-- Pilih Siswa --</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Tanggal <span class="required">*</span></label>
+                    <input
+                      type="date"
+                      id="inputTanggalCatatan"
+                      class="form-control"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label>Tipe Catatan <span class="required">*</span></label>
+                    <div class="tipe-selector">
+                      <button
+                        class="tipe-btn positif"
+                        onclick="pilihTipe('positif')"
+                        data-tipe="positif"
+                      >
+                        😊 Positif
+                      </button>
+                      <button
+                        class="tipe-btn negatif"
+                        onclick="pilihTipe('negatif')"
+                        data-tipe="negatif"
+                      >
+                        😟 Negatif
+                      </button>
+                      <button
+                        class="tipe-btn netral"
+                        onclick="pilihTipe('netral')"
+                        data-tipe="netral"
+                      >
+                        😐 Netral
+                      </button>
+                      <button
+                        class="tipe-btn prestasi"
+                        onclick="pilihTipe('prestasi')"
+                        data-tipe="prestasi"
+                      >
+                        🏆 Prestasi
+                      </button>
+                    </div>
+                    <input type="hidden" id="inputTipe" />
+                  </div>
+
+                  <div class="form-group">
+                    <label>Catatan <span class="required">*</span></label>
+                    <textarea
+                      id="inputCatatan"
+                      class="form-control"
+                      rows="4"
+                      placeholder="Tulis catatan perilaku siswa..."
+                    >
+                    </textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Tindak Lanjut</label>
+                    <input
+                      type="text"
+                      id="inputTindakLanjut"
+                      class="form-control"
+                      placeholder="Tindak lanjut yang dilakukan..."
+                    />
+                  </div>
+
+                  <div style="display: flex; gap: 8px">
+                    <button
+                      class="btn btn-primary"
+                      style="flex: 1"
+                      onclick="simpanCatatan()"
+                    >
+                      💾 Simpan
+                    </button>
+                    <button
+                      class="btn btn-ghost"
+                      id="btnBatalEdit"
+                      onclick="batalEdit()"
+                      style="display: none"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Kolom Kanan: Daftar Catatan ── -->
+            <div>
+              <!-- Stat Bar -->
+              <div class="stat-bar">
+                <div class="stat-bar-item positif">
+                  <div class="sv" id="statPositif">0</div>
+                  <div class="sl">😊 Positif</div>
+                </div>
+                <div class="stat-bar-item negatif">
+                  <div class="sv" id="statNegatif">0</div>
+                  <div class="sl">😟 Negatif</div>
+                </div>
+                <div class="stat-bar-item prestasi">
+                  <div class="sv" id="statPrestasi">0</div>
+                  <div class="sl">🏆 Prestasi</div>
+                </div>
+                <div class="stat-bar-item netral">
+                  <div class="sv" id="statNetral">0</div>
+                  <div class="sl">😐 Netral</div>
+                </div>
+              </div>
+
+              <!-- Filter Bar -->
+              <div class="filter-bar">
+                <select
+                  class="form-control"
+                  id="filterSiswa"
+                  style="width: 200px"
+                  onchange="renderCatatan()"
+                >
+                  <option value="">👥 Semua Siswa</option>
+                </select>
+                <select
+                  class="form-control"
+                  id="filterTipe"
+                  style="width: 160px"
+                  onchange="renderCatatan()"
+                >
+                  <option value="">📋 Semua Tipe</option>
+                  <option value="positif">😊 Positif</option>
+                  <option value="negatif">😟 Negatif</option>
+                  <option value="netral">😐 Netral</option>
+                  <option value="prestasi">🏆 Prestasi</option>
+                </select>
+                <input
+                  type="date"
+                  id="filterTanggal"
+                  class="form-control"
+                  style="width: 170px"
+                  onchange="renderCatatan()"
+                />
+                <button class="btn btn-ghost btn-sm" onclick="resetFilter()">
+                  ↺ Reset
+                </button>
+              </div>
+
+              <!-- List Catatan -->
+              <div class="catatan-list" id="catatanList">
+                <!-- Diisi JS -->
+              </div>
+            </div>
+          </div>
+          <!-- /perilaku-layout -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL HAPUS ═══ -->
+    <div class="modal-overlay" id="modalHapusCatatan">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-header">
+          <h3>Hapus Catatan</h3>
+          <button class="modal-close" onclick="closeModal('modalHapusCatatan')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Yakin ingin menghapus catatan perilaku ini? Tindakan ini tidak dapat
+            dibatalkan.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-ghost"
+            onclick="closeModal('modalHapusCatatan')"
+          >
+            Batal
+          </button>
+          <button class="btn btn-danger" onclick="konfirmasiHapusCatatan()">
+            🗑 Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/perilaku.js"></script>
+  </body>
+</html>
